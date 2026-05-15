@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>성경 영어 학습</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #1D9E75;
+      --green-dark: #0F6E56;
+      --green-light: #E1F5EE;
+      --green-mid: #9FE1CB;
+      --amber-light: #FAEEDA;
+      --amber-dark: #854F0B;
+      --red-light: #FCEBEB;
+      --red-dark: #A32D2D;
+      --bg: #f7f6f3;
+      --card: #ffffff;
+      --border: rgba(0,0,0,0.1);
+      --text: #1a1a18;
+      --text-sub: #6b6b67;
+      --text-hint: #9e9e9a;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: var(--green);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .logo-text { font-size: 17px; font-weight: 700; }
+    .logo-sub { font-size: 12px; color: var(--text-sub); margin-top: 1px; }
+    .btn-reload {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      font-size: 13px;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      color: var(--text-sub);
+      display: flex; align-items: center; gap: 5px;
+      transition: background 0.15s;
+    }
+    .btn-reload:hover { background: #efefec; }
+
+    /* Filter */
+    .filter-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 1.25rem; flex-wrap: wrap;
+    }
+    .filter-row select {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .count-tag {
+      font-size: 12px; font-weight: 500;
+      padding: 4px 10px; border-radius: 20px;
+      background: var(--green-light); color: var(--green-dark);
+    }
+
+    /* Step bar */
+    .step-bar {
+      display: flex; gap: 6px; margin-bottom: 1.25rem;
+    }
+    .step-dot {
+      flex: 1; height: 4px; border-radius: 2px;
+      background: #e0deda;
+      transition: background 0.3s;
+    }
+    .step-dot.active { background: var(--green); }
+    .step-dot.done { background: var(--green-mid); }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .card.show { display: block; }
+
+    .step-label {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-hint); margin-bottom: 0.5rem;
+    }
+    .verse-ref {
+      font-size: 13px; font-weight: 500;
+      color: var(--green); margin-bottom: 0.75rem;
+    }
+    .english-text {
+      font-family: 'Lora', serif;
+      font-size: 17px; line-height: 1.8;
+      color: var(--text); font-style: italic;
+    }
+
+    /* TTS button */
+    .tts-btn {
+      background: none; border: none;
+      color: var(--green); font-size: 13px;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer; padding: 0;
+      display: flex; align-items: center; gap: 5px;
+      margin-top: 0.75rem;
+    }
+    .tts-btn:hover { color: var(--green-dark); }
+
+    /* Textarea */
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      font-size: 15px; line-height: 1.65;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--text);
+      background: #fafaf8;
+      resize: vertical; min-height: 90px;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+    textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+      background: #fff;
+    }
+    textarea::placeholder { color: var(--text-hint); }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 8px; margin-top: 0.85rem; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 16px;
+      font-size: 14px; font-weight: 500;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      background: var(--card); color: var(--text);
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #f0f0ed; }
+    .btn.primary {
+      background: var(--green); color: white;
+      border-color: var(--green);
+    }
+    .btn.primary:hover { background: var(--green-dark); }
+
+    /* Compare box */
+    .compare-box {
+      background: #f7f6f3;
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin-top: 0.85rem;
+    }
+    .compare-label {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--text-hint); margin-bottom: 5px;
+    }
+    .compare-text {
+      font-size: 15px; line-height: 1.7; color: var(--text);
+    }
+    .compare-text.en { font-family: 'Lora', serif; font-style: italic; }
+
+    /* Score badge */
+    .score-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 13px; font-weight: 500;
+      padding: 5px 14px; border-radius: 20px;
+      margin-top: 12px;
+    }
+    .score-good { background: var(--green-light); color: var(--green-dark); }
+    .score-mid { background: var(--amber-light); color: var(--amber-dark); }
+    .score-low { background: var(--red-light); color: var(--red-dark); }
+
+    /* Nav */
+    .nav-row {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-top: 0.25rem;
+    }
+    .progress-text { font-size: 13px; color: var(--text-sub); }
+
+    /* Loading / Error */
+    .loading {
+      text-align: center; padding: 3rem 1rem;
+      color: var(--text-sub); font-size: 15px;
+    }
+    .loading .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid #e0deda;
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-box {
+      background: var(--red-light);
+      border-radius: var(--radius);
+      padding: 1.25rem; color: var(--red-dark);
+      font-size: 14px; line-height: 1.7;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">📖</div>
+      <div>
+        <div class="logo-text">성경 영어 학습</div>
+        <div class="logo-sub">영어 읽기 → 한글 번역 → 영작 반복 훈련</div>
+      </div>
+    </div>
+    <button class="btn-reload" onclick="loadData()">↻ 새로고침</button>
+  </div>
+
+  <div id="loading-area" class="loading">
+    <div class="spinner"></div>
+    데이터를 불러오는 중...
+  </div>
+
+  <div id="main-area" class="hidden">
+
+    <div class="filter-row">
+      <select id="book-filter" onchange="applyFilter()">
+        <option value="">전체 책</option>
+      </select>
+      <span class="count-tag" id="count-tag">0개</span>
+    </div>
+
+    <div class="step-bar">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="card show" id="step1">
+      <div class="step-label">Step 1 — 영어 문장 읽기</div>
+      <div class="verse-ref" id="ref1"></div>
+      <div class="english-text" id="eng-text"></div>
+      <button class="tts-btn" onclick="speakEng()">🔊 음성 듣기</button>
+      <div class="btn-row">
+        <button class="btn primary" onclick="goStep2()">번역하기 →</button>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="card" id="step2">
+      <div class="step-label">Step 2 — 한글로 번역하기</div>
+      <div class="verse-ref" id="ref2"></div>
+      <div class="english-text" id="eng-text2" style="font-size:15px; margin-bottom:0.85rem;"></div>
+      <textarea id="ko-input" placeholder="위 영어 문장을 한글로 번역해보세요..."></textarea>
+      <div class="btn-row">
+        <button class="btn" onclick="goStep1()">← 다시 읽기</button>
+        <button class="btn primary" onclick="checkKo()">번역 확인 →</button>
+      </div>
+      <div id="ko-result" class="hidden">
+        <div class="compare-box">
+          <div class="compare-label">모범 번역</div>
+          <div class="compare-text" id="ko-ref"></div>
+        </div>
+        <div class="btn-row" style="margin-top:0.85rem;">
+          <button class="btn primary" onclick="goStep3()">영작하기 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="card" id="step3">
+      <div class="step-label">Step 3 — 한글 보고 영작하기</div>
+      <div class="verse-ref" id="ref3"></div>
+      <div class="compare-box" style="margin-bottom:0.85rem; margin-top:0;">
+        <div class="compare-label">한글 번역 참고</div>
+        <div class="compare-text" id="ko-display"></div>
+      </div>
+      <textarea id="en-input" placeholder="위 한글을 영어로 영작해보세요..."></textarea>
+      <div class="btn-row">
+        <button class="btn" onclick="goStep2()">← 번역으로</button>
+        <button class="btn primary" onclick="checkEng()">정답 확인 →</button>
+      </div>
+      <div id="en-result" class="hidden">
+        <div class="compare-box">
+          <div class="compare-label">원문</div>
+          <div class="compare-text en" id="en-ref"></div>
+        </div>
+        <div id="score-area"></div>
+        <div class="btn-row" style="margin-top:0.85rem;">
+          <button class="btn" onclick="loadNext()">↻ 다음 구절</button>
+          <button class="btn primary" onclick="repeatStep()">↺ 다시 연습</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <span class="progress-text" id="progress-text"></span>
+      <button class="btn" onclick="loadNext()" style="font-size:13px;">건너뛰기 ▷</button>
+    </div>
+
+  </div>
+
+  <div id="error-area" class="hidden">
+    <div class="error-box" id="error-msg"></div>
+  </div>
+
+</div>
+
+<script>
+  // ★ 데이터 파일 경로 — 같은 폴더의 data.json을 읽어옴
+  const DATA_URL = './data.json';
+
+  let allVerses = [];
+  let filtered = [];
+  let current = 0;
+
+  function loadData() {
+    show('loading-area');
+    hide('main-area');
+    hide('error-area');
+
+    fetch(DATA_URL)
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(data => {
+        allVerses = data;
+        if (allVerses.length === 0) throw new Error('데이터가 없습니다.');
+        buildFilter();
+        applyFilter();
+        hide('loading-area');
+        show('main-area');
+      })
+      .catch(e => {
+        hide('loading-area');
+        show('error-area');
+        document.getElementById('error-msg').innerHTML =
+          '⚠️ 데이터를 불러오지 못했습니다.<br><br>data.json 파일이 index.html과 같은 폴더에 있는지 확인해주세요.<br><small>오류: ' + e.message + '</small>';
+      });
+  }
+
+  function buildFilter() {
+    const sel = document.getElementById('book-filter');
+    sel.innerHTML = '<option value="">전체 책</option>';
+    const books = [...new Set(allVerses.map(v => v.book).filter(Boolean))];
+    books.forEach(b => {
+      const o = document.createElement('option');
+      o.value = b; o.textContent = b;
+      sel.appendChild(o);
+    });
+  }
+
+  function applyFilter() {
+    const book = document.getElementById('book-filter').value;
+    filtered = allVerses.filter(v => !book || v.book === book);
+    if (filtered.length === 0) filtered = [...allVerses];
+    filtered = [...filtered].sort(() => Math.random() - 0.5);
+    current = 0;
+    document.getElementById('count-tag').textContent = filtered.length + '개';
+    setVerse(filtered[current]);
+    resetAll();
+    showStep(1);
+  }
+
+  function makeRef(v) {
+    return v.book + ' ' + v.chapter + ':' + v.verse;
+  }
+
+  function setVerse(v) {
+    if (!v) return;
+    const ref = makeRef(v);
+    ['ref1','ref2','ref3'].forEach(id => document.getElementById(id).textContent = ref);
+    document.getElementById('eng-text').textContent = v.english;
+    document.getElementById('eng-text2').textContent = v.english;
+    document.getElementById('ko-ref').textContent = v.korean;
+    document.getElementById('ko-display').textContent = v.korean;
+    document.getElementById('en-ref').textContent = v.english;
+    document.getElementById('progress-text').textContent = (current + 1) + ' / ' + filtered.length + ' 문장';
+  }
+
+  function showStep(n) {
+    ['step1','step2','step3'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.className = 'card' + (i + 1 === n ? ' show' : '');
+      const d = document.getElementById('dot' + (i + 1));
+      d.className = 'step-dot' + (i + 1 < n ? ' done' : i + 1 === n ? ' active' : '');
+    });
+  }
+
+  function resetAll() {
+    document.getElementById('ko-input').value = '';
+    document.getElementById('en-input').value = '';
+    hide('ko-result');
+    hide('en-result');
+  }
+
+  function goStep1() { showStep(1); }
+  function goStep2() { hide('ko-result'); showStep(2); }
+  function goStep3() {
+    document.getElementById('en-input').value = '';
+    hide('en-result');
+    showStep(3);
+  }
+
+  function checkKo() {
+    if (!document.getElementById('ko-input').value.trim()) {
+      alert('번역을 입력해 주세요.'); return;
+    }
+    show('ko-result');
+  }
+
+  function checkEng() {
+    const input = document.getElementById('en-input').value.trim();
+    if (!input) { alert('영작을 입력해 주세요.'); return; }
+    const ref = (filtered[current].english || '').toLowerCase().replace(/[.,;!?'"]/g, '');
+    const ans = input.toLowerCase().replace(/[.,;!?'"]/g, '');
+    const refW = new Set(ref.split(/\s+/).filter(Boolean));
+    const ansW = ans.split(/\s+/).filter(Boolean);
+    const match = ansW.filter(w => refW.has(w)).length;
+    const score = refW.size > 0 ? Math.min(100, Math.round((match / refW.size) * 100)) : 0;
+    let badge = '';
+    if (score >= 70) badge = '<span class="score-badge score-good">✓ 훌륭해요! (' + score + '% 일치)</span>';
+    else if (score >= 40) badge = '<span class="score-badge score-mid">△ 좋아요! (' + score + '% 일치)</span>';
+    else badge = '<span class="score-badge score-low">✕ 다시 도전! (' + score + '% 일치)</span>';
+    document.getElementById('score-area').innerHTML = badge;
+    show('en-result');
+  }
+
+  function loadNext() {
+    current = (current + 1) % filtered.length;
+    setVerse(filtered[current]);
+    resetAll();
+    showStep(1);
+  }
+
+  function repeatStep() {
+    document.getElementById('en-input').value = '';
+    hide('en-result');
+  }
+
+  function speakEng() {
+    if (!filtered[current]) return;
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(filtered[current].english);
+      u.lang = 'en-US'; u.rate = 0.85;
+      speechSynthesis.speak(u);
+    }
+  }
+
+  function show(id) { document.getElementById(id).classList.remove('hidden'); }
+  function hide(id) { document.getElementById(id).classList.add('hidden'); }
+
+  loadData();
+</script>
+</body>
+</html>
